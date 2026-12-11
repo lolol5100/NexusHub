@@ -10,10 +10,24 @@
     and track your personal goals in one place
 </p>
 
-<a href="/Account/Login" class="loginbtn">Log in</a>
 
-<a href="/Account/Register" class="registerbtn">
-    Register
-</a>
+<AuthorizeView>
+    <Authorized>
 
+        <h3>Welcome, @context.User.Identity?.Name!</h3>
+        <NavLink href="Account/Manage">
+            Profile and Settings
+            </NavLink>
+    </Authorized>
+
+    <NotAuthorized>
+        <NavLink href="/Account/Login">
+            Log in
+        </NavLink>
+        <NavLink href="/Account/Register">
+            Register
+        </NavLink>
+    </NotAuthorized>
+
+</AuthorizeView>
 </div>
