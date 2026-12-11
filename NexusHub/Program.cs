@@ -32,6 +32,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = true;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
@@ -39,6 +40,18 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+
+    var adminPassword = app.Configuration["SeedAdmin:Password"]
+        ?? throw new InvalidOperationException(
+            "There is no admin password. add it in user secrets");
+
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, adminPassword);
+}
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
