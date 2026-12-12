@@ -1,0 +1,39 @@
+@page "/dashboardwidgets"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@using NexusHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="dashboardwidgets/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.DashboardWidget">
+    <PropertyColumn Property="dashboardwidget => dashboardwidget.WidgetName" />
+    <PropertyColumn Property="dashboardwidget => dashboardwidget.GridPosition" />
+    <PropertyColumn Property="dashboardwidget => dashboardwidget.UserID" />
+
+    <TemplateColumn Context="dashboardwidget">
+        <a href="@($"dashboardwidgets/edit?dashboardwidgetid={dashboardwidget.DashboardWidgetID}")">Edit</a> |
+        <a href="@($"dashboardwidgets/details?dashboardwidgetid={dashboardwidget.DashboardWidgetID}")">Details</a> |
+        <a href="@($"dashboardwidgets/delete?dashboardwidgetid={dashboardwidget.DashboardWidgetID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

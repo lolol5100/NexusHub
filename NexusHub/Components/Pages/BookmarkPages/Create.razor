@@ -1,0 +1,61 @@
+@page "/bookmarks/create"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Bookmark</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Bookmark" OnValidSubmit="AddBookmark" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="title" class="form-label">Title:</label> 
+                <InputText id="title" @bind-Value="Bookmark.Title" class="form-control" /> 
+                <ValidationMessage For="() => Bookmark.Title" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="websiteurl" class="form-label">WebsiteURL:</label> 
+                <InputText id="websiteurl" @bind-Value="Bookmark.WebsiteURL" class="form-control" /> 
+                <ValidationMessage For="() => Bookmark.WebsiteURL" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="category" class="form-label">Category:</label> 
+                <InputText id="category" @bind-Value="Bookmark.Category" class="form-control" /> 
+                <ValidationMessage For="() => Bookmark.Category" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="userid" class="form-label">UserID:</label> 
+                <InputText id="userid" @bind-Value="Bookmark.UserID" class="form-control" /> 
+                <ValidationMessage For="() => Bookmark.UserID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/bookmarks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Bookmark Bookmark { get; set; } = default!;
+
+    protected override void OnInitialized() => Bookmark ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddBookmark()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Bookmark.Add(Bookmark);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/bookmarks");
+    }
+}

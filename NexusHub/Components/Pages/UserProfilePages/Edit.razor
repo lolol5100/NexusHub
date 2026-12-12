@@ -1,0 +1,108 @@
+@page "/userprofiles/edit"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>UserProfile</h2>
+<hr />
+@if (UserProfile is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="UserProfile" OnValidSubmit="UpdateUserProfile" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="UserProfile.UserProfileID" value="@UserProfile.UserProfileID" />
+                <div class="mb-3">
+                    <label for="displayname" class="form-label">DisplayName:</label>
+                    <InputText id="displayname" @bind-Value="UserProfile.DisplayName" class="form-control" />
+                    <ValidationMessage For="() => UserProfile.DisplayName" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="contactnumber" class="form-label">ContactNumber:</label>
+                    <InputText id="contactnumber" @bind-Value="UserProfile.ContactNumber" class="form-control" />
+                    <ValidationMessage For="() => UserProfile.ContactNumber" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="accountstatus" class="form-label">AccountStatus:</label>
+                    <InputText id="accountstatus" @bind-Value="UserProfile.AccountStatus" class="form-control" />
+                    <ValidationMessage For="() => UserProfile.AccountStatus" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="userid" class="form-label">UserID:</label>
+                    <InputText id="userid" @bind-Value="UserProfile.UserID" class="form-control" />
+                    <ValidationMessage For="() => UserProfile.UserID" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/userprofiles">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int UserProfileID { get; set; }
+
+    [SupplyParameterFromForm]
+    private UserProfile? UserProfile { get; set; }
+
+    [PersistentState]
+    public UserProfile? UserProfileState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        UserProfile ??= UserProfileState ??= await context.UserProfile.FirstOrDefaultAsync(m => m.UserProfileID == UserProfileID);
+
+        if (UserProfile is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateUserProfile()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(UserProfile!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!UserProfileExists(UserProfile!.UserProfileID))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/userprofiles");
+    }
+
+    private bool UserProfileExists(int userprofileid)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.UserProfile.Any(e => e.UserProfileID == userprofileid);
+    }
+}

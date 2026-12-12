@@ -1,0 +1,108 @@
+@page "/goals/edit"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Goal</h2>
+<hr />
+@if (Goal is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Goal" OnValidSubmit="UpdateGoal" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Goal.GoalID" value="@Goal.GoalID" />
+                <div class="mb-3">
+                    <label for="goalname" class="form-label">GoalName:</label>
+                    <InputText id="goalname" @bind-Value="Goal.GoalName" class="form-control" />
+                    <ValidationMessage For="() => Goal.GoalName" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="targetvalue" class="form-label">TargetValue:</label>
+                    <InputNumber id="targetvalue" @bind-Value="Goal.TargetValue" class="form-control" />
+                    <ValidationMessage For="() => Goal.TargetValue" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="currentvalue" class="form-label">CurrentValue:</label>
+                    <InputNumber id="currentvalue" @bind-Value="Goal.CurrentValue" class="form-control" />
+                    <ValidationMessage For="() => Goal.CurrentValue" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="userid" class="form-label">UserID:</label>
+                    <InputText id="userid" @bind-Value="Goal.UserID" class="form-control" />
+                    <ValidationMessage For="() => Goal.UserID" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/goals">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int GoalID { get; set; }
+
+    [SupplyParameterFromForm]
+    private Goal? Goal { get; set; }
+
+    [PersistentState]
+    public Goal? GoalState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Goal ??= GoalState ??= await context.Goal.FirstOrDefaultAsync(m => m.GoalID == GoalID);
+
+        if (Goal is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateGoal()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Goal!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!GoalExists(Goal!.GoalID))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/goals");
+    }
+
+    private bool GoalExists(int goalid)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Goal.Any(e => e.GoalID == goalid);
+    }
+}

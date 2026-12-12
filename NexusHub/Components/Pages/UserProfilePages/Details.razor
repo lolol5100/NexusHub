@@ -1,0 +1,52 @@
+@page "/userprofiles/details"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>UserProfile</h2>
+    <hr />
+    @if (userprofile is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">DisplayName</dt>
+            <dd class="col-sm-10">@userprofile.DisplayName</dd>
+            <dt class="col-sm-2">ContactNumber</dt>
+            <dd class="col-sm-10">@userprofile.ContactNumber</dd>
+            <dt class="col-sm-2">AccountStatus</dt>
+            <dd class="col-sm-10">@userprofile.AccountStatus</dd>
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@userprofile.UserID</dd>
+        </dl>
+        <div>
+            <a href="@($"/userprofiles/edit?userprofileid={userprofile.UserProfileID}")">Edit</a> |
+            <a href="@($"/userprofiles")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private UserProfile? userprofile;
+
+    [SupplyParameterFromQuery]
+    private int UserProfileID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        userprofile = await context.UserProfile.FirstOrDefaultAsync(m => m.UserProfileID == UserProfileID);
+
+        if (userprofile is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

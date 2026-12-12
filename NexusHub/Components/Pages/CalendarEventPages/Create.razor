@@ -1,0 +1,61 @@
+@page "/calendarevents/create"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>CalendarEvent</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="CalendarEvent" OnValidSubmit="AddCalendarEvent" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="eventtitle" class="form-label">EventTitle:</label> 
+                <InputText id="eventtitle" @bind-Value="CalendarEvent.EventTitle" class="form-control" /> 
+                <ValidationMessage For="() => CalendarEvent.EventTitle" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="startsat" class="form-label">StartsAt:</label> 
+                <InputDate id="startsat" @bind-Value="CalendarEvent.StartsAt" class="form-control" /> 
+                <ValidationMessage For="() => CalendarEvent.StartsAt" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="remindat" class="form-label">RemindAt:</label> 
+                <InputDate id="remindat" @bind-Value="CalendarEvent.RemindAt" class="form-control" /> 
+                <ValidationMessage For="() => CalendarEvent.RemindAt" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="userid" class="form-label">UserID:</label> 
+                <InputText id="userid" @bind-Value="CalendarEvent.UserID" class="form-control" /> 
+                <ValidationMessage For="() => CalendarEvent.UserID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/calendarevents">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private CalendarEvent CalendarEvent { get; set; } = default!;
+
+    protected override void OnInitialized() => CalendarEvent ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCalendarEvent()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.CalendarEvent.Add(CalendarEvent);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/calendarevents");
+    }
+}

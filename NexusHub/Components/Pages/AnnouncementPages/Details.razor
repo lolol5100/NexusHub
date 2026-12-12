@@ -1,0 +1,52 @@
+@page "/announcements/details"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Announcement</h2>
+    <hr />
+    @if (announcement is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@announcement.Title</dd>
+            <dt class="col-sm-2">MessageText</dt>
+            <dd class="col-sm-10">@announcement.MessageText</dd>
+            <dt class="col-sm-2">PublishAt</dt>
+            <dd class="col-sm-10">@announcement.PublishAt</dd>
+            <dt class="col-sm-2">StaffUserID</dt>
+            <dd class="col-sm-10">@announcement.StaffUserID</dd>
+        </dl>
+        <div>
+            <a href="@($"/announcements/edit?announcementid={announcement.AnnouncementID}")">Edit</a> |
+            <a href="@($"/announcements")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Announcement? announcement;
+
+    [SupplyParameterFromQuery]
+    private int AnnouncementID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        announcement = await context.Announcement.FirstOrDefaultAsync(m => m.AnnouncementID == AnnouncementID);
+
+        if (announcement is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

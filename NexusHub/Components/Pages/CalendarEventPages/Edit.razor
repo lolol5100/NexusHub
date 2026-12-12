@@ -1,0 +1,108 @@
+@page "/calendarevents/edit"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>CalendarEvent</h2>
+<hr />
+@if (CalendarEvent is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="CalendarEvent" OnValidSubmit="UpdateCalendarEvent" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="CalendarEvent.CalendarEventID" value="@CalendarEvent.CalendarEventID" />
+                <div class="mb-3">
+                    <label for="eventtitle" class="form-label">EventTitle:</label>
+                    <InputText id="eventtitle" @bind-Value="CalendarEvent.EventTitle" class="form-control" />
+                    <ValidationMessage For="() => CalendarEvent.EventTitle" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="startsat" class="form-label">StartsAt:</label>
+                    <InputDate id="startsat" @bind-Value="CalendarEvent.StartsAt" class="form-control" />
+                    <ValidationMessage For="() => CalendarEvent.StartsAt" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="remindat" class="form-label">RemindAt:</label>
+                    <InputDate id="remindat" @bind-Value="CalendarEvent.RemindAt" class="form-control" />
+                    <ValidationMessage For="() => CalendarEvent.RemindAt" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="userid" class="form-label">UserID:</label>
+                    <InputText id="userid" @bind-Value="CalendarEvent.UserID" class="form-control" />
+                    <ValidationMessage For="() => CalendarEvent.UserID" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/calendarevents">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int CalendarEventID { get; set; }
+
+    [SupplyParameterFromForm]
+    private CalendarEvent? CalendarEvent { get; set; }
+
+    [PersistentState]
+    public CalendarEvent? CalendarEventState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        CalendarEvent ??= CalendarEventState ??= await context.CalendarEvent.FirstOrDefaultAsync(m => m.CalendarEventID == CalendarEventID);
+
+        if (CalendarEvent is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateCalendarEvent()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(CalendarEvent!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!CalendarEventExists(CalendarEvent!.CalendarEventID))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/calendarevents");
+    }
+
+    private bool CalendarEventExists(int calendareventid)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.CalendarEvent.Any(e => e.CalendarEventID == calendareventid);
+    }
+}

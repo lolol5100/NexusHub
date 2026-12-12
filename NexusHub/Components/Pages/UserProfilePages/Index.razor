@@ -1,0 +1,40 @@
+@page "/userprofiles"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@using NexusHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="userprofiles/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.UserProfile">
+    <PropertyColumn Property="userprofile => userprofile.DisplayName" />
+    <PropertyColumn Property="userprofile => userprofile.ContactNumber" />
+    <PropertyColumn Property="userprofile => userprofile.AccountStatus" />
+    <PropertyColumn Property="userprofile => userprofile.UserID" />
+
+    <TemplateColumn Context="userprofile">
+        <a href="@($"userprofiles/edit?userprofileid={userprofile.UserProfileID}")">Edit</a> |
+        <a href="@($"userprofiles/details?userprofileid={userprofile.UserProfileID}")">Details</a> |
+        <a href="@($"userprofiles/delete?userprofileid={userprofile.UserProfileID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

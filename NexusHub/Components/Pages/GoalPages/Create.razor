@@ -1,0 +1,61 @@
+@page "/goals/create"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Goal</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Goal" OnValidSubmit="AddGoal" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="goalname" class="form-label">GoalName:</label> 
+                <InputText id="goalname" @bind-Value="Goal.GoalName" class="form-control" /> 
+                <ValidationMessage For="() => Goal.GoalName" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="targetvalue" class="form-label">TargetValue:</label> 
+                <InputNumber id="targetvalue" @bind-Value="Goal.TargetValue" class="form-control" /> 
+                <ValidationMessage For="() => Goal.TargetValue" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="currentvalue" class="form-label">CurrentValue:</label> 
+                <InputNumber id="currentvalue" @bind-Value="Goal.CurrentValue" class="form-control" /> 
+                <ValidationMessage For="() => Goal.CurrentValue" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="userid" class="form-label">UserID:</label> 
+                <InputText id="userid" @bind-Value="Goal.UserID" class="form-control" /> 
+                <ValidationMessage For="() => Goal.UserID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/goals">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Goal Goal { get; set; } = default!;
+
+    protected override void OnInitialized() => Goal ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddGoal()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Goal.Add(Goal);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/goals");
+    }
+}

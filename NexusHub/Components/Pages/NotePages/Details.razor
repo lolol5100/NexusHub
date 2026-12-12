@@ -1,0 +1,52 @@
+@page "/notes/details"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Note</h2>
+    <hr />
+    @if (note is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@note.Title</dd>
+            <dt class="col-sm-2">NoteText</dt>
+            <dd class="col-sm-10">@note.NoteText</dd>
+            <dt class="col-sm-2">ColourTag</dt>
+            <dd class="col-sm-10">@note.ColourTag</dd>
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@note.UserID</dd>
+        </dl>
+        <div>
+            <a href="@($"/notes/edit?noteid={note.NoteID}")">Edit</a> |
+            <a href="@($"/notes")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Note? note;
+
+    [SupplyParameterFromQuery]
+    private int NoteID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        note = await context.Note.FirstOrDefaultAsync(m => m.NoteID == NoteID);
+
+        if (note is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

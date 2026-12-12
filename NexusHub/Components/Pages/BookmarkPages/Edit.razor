@@ -1,0 +1,108 @@
+@page "/bookmarks/edit"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Bookmark</h2>
+<hr />
+@if (Bookmark is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Bookmark" OnValidSubmit="UpdateBookmark" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Bookmark.BookmarkID" value="@Bookmark.BookmarkID" />
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title:</label>
+                    <InputText id="title" @bind-Value="Bookmark.Title" class="form-control" />
+                    <ValidationMessage For="() => Bookmark.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="websiteurl" class="form-label">WebsiteURL:</label>
+                    <InputText id="websiteurl" @bind-Value="Bookmark.WebsiteURL" class="form-control" />
+                    <ValidationMessage For="() => Bookmark.WebsiteURL" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category:</label>
+                    <InputText id="category" @bind-Value="Bookmark.Category" class="form-control" />
+                    <ValidationMessage For="() => Bookmark.Category" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="userid" class="form-label">UserID:</label>
+                    <InputText id="userid" @bind-Value="Bookmark.UserID" class="form-control" />
+                    <ValidationMessage For="() => Bookmark.UserID" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/bookmarks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int BookmarkID { get; set; }
+
+    [SupplyParameterFromForm]
+    private Bookmark? Bookmark { get; set; }
+
+    [PersistentState]
+    public Bookmark? BookmarkState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Bookmark ??= BookmarkState ??= await context.Bookmark.FirstOrDefaultAsync(m => m.BookmarkID == BookmarkID);
+
+        if (Bookmark is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateBookmark()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Bookmark!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!BookmarkExists(Bookmark!.BookmarkID))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/bookmarks");
+    }
+
+    private bool BookmarkExists(int bookmarkid)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Bookmark.Any(e => e.BookmarkID == bookmarkid);
+    }
+}

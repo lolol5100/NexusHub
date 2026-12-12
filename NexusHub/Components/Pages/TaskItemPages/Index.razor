@@ -1,0 +1,40 @@
+@page "/taskitems"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@using NexusHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="taskitems/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.TaskItem">
+    <PropertyColumn Property="taskitem => taskitem.TaskDescription" />
+    <PropertyColumn Property="taskitem => taskitem.DueAt" />
+    <PropertyColumn Property="taskitem => taskitem.CompletedAt" />
+    <PropertyColumn Property="taskitem => taskitem.UserID" />
+
+    <TemplateColumn Context="taskitem">
+        <a href="@($"taskitems/edit?taskitemid={taskitem.TaskItemID}")">Edit</a> |
+        <a href="@($"taskitems/details?taskitemid={taskitem.TaskItemID}")">Details</a> |
+        <a href="@($"taskitems/delete?taskitemid={taskitem.TaskItemID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,40 @@
+@page "/certificates"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@using NexusHub.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="certificates/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Certificate">
+    <PropertyColumn Property="certificate => certificate.AchievementName" />
+    <PropertyColumn Property="certificate => certificate.IssueDate" />
+    <PropertyColumn Property="certificate => certificate.ExpiryDate" />
+    <PropertyColumn Property="certificate => certificate.UserID" />
+
+    <TemplateColumn Context="certificate">
+        <a href="@($"certificates/edit?certificateid={certificate.CertificateID}")">Edit</a> |
+        <a href="@($"certificates/details?certificateid={certificate.CertificateID}")">Details</a> |
+        <a href="@($"certificates/delete?certificateid={certificate.CertificateID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

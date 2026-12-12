@@ -1,0 +1,67 @@
+@page "/taskitems/delete"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>TaskItem</h2>
+    <hr />
+    @if (taskitem is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">TaskDescription</dt>
+            <dd class="col-sm-10">@taskitem.TaskDescription</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DueAt</dt>
+            <dd class="col-sm-10">@taskitem.DueAt</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">CompletedAt</dt>
+            <dd class="col-sm-10">@taskitem.CompletedAt</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@taskitem.UserID</dd>
+        </dl>
+        <EditForm method="post" Model="taskitem" OnValidSubmit="DeleteTaskItem" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(taskitem is null)">Delete</button> |
+            <a href="/taskitems">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private TaskItem? taskitem;
+
+    [SupplyParameterFromQuery]
+    private int TaskItemID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        taskitem = await context.TaskItem.FirstOrDefaultAsync(m => m.TaskItemID == TaskItemID);
+
+        if (taskitem is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteTaskItem()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.TaskItem.Remove(taskitem!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/taskitems");
+    }
+}

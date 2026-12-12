@@ -1,0 +1,52 @@
+@page "/bookmarks/details"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Bookmark</h2>
+    <hr />
+    @if (bookmark is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@bookmark.Title</dd>
+            <dt class="col-sm-2">WebsiteURL</dt>
+            <dd class="col-sm-10">@bookmark.WebsiteURL</dd>
+            <dt class="col-sm-2">Category</dt>
+            <dd class="col-sm-10">@bookmark.Category</dd>
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@bookmark.UserID</dd>
+        </dl>
+        <div>
+            <a href="@($"/bookmarks/edit?bookmarkid={bookmark.BookmarkID}")">Edit</a> |
+            <a href="@($"/bookmarks")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Bookmark? bookmark;
+
+    [SupplyParameterFromQuery]
+    private int BookmarkID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        bookmark = await context.Bookmark.FirstOrDefaultAsync(m => m.BookmarkID == BookmarkID);
+
+        if (bookmark is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

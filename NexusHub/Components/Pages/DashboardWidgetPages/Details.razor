@@ -1,0 +1,50 @@
+@page "/dashboardwidgets/details"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>DashboardWidget</h2>
+    <hr />
+    @if (dashboardwidget is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">WidgetName</dt>
+            <dd class="col-sm-10">@dashboardwidget.WidgetName</dd>
+            <dt class="col-sm-2">GridPosition</dt>
+            <dd class="col-sm-10">@dashboardwidget.GridPosition</dd>
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@dashboardwidget.UserID</dd>
+        </dl>
+        <div>
+            <a href="@($"/dashboardwidgets/edit?dashboardwidgetid={dashboardwidget.DashboardWidgetID}")">Edit</a> |
+            <a href="@($"/dashboardwidgets")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private DashboardWidget? dashboardwidget;
+
+    [SupplyParameterFromQuery]
+    private int DashboardWidgetID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        dashboardwidget = await context.DashboardWidget.FirstOrDefaultAsync(m => m.DashboardWidgetID == DashboardWidgetID);
+
+        if (dashboardwidget is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

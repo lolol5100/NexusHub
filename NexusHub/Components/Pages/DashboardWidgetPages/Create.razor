@@ -1,0 +1,56 @@
+@page "/dashboardwidgets/create"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>DashboardWidget</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="DashboardWidget" OnValidSubmit="AddDashboardWidget" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="widgetname" class="form-label">WidgetName:</label> 
+                <InputText id="widgetname" @bind-Value="DashboardWidget.WidgetName" class="form-control" /> 
+                <ValidationMessage For="() => DashboardWidget.WidgetName" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="gridposition" class="form-label">GridPosition:</label> 
+                <InputNumber id="gridposition" @bind-Value="DashboardWidget.GridPosition" class="form-control" /> 
+                <ValidationMessage For="() => DashboardWidget.GridPosition" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="userid" class="form-label">UserID:</label> 
+                <InputText id="userid" @bind-Value="DashboardWidget.UserID" class="form-control" /> 
+                <ValidationMessage For="() => DashboardWidget.UserID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/dashboardwidgets">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private DashboardWidget DashboardWidget { get; set; } = default!;
+
+    protected override void OnInitialized() => DashboardWidget ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddDashboardWidget()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.DashboardWidget.Add(DashboardWidget);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/dashboardwidgets");
+    }
+}

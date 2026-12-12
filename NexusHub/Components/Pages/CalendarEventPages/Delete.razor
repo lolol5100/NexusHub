@@ -1,0 +1,67 @@
+@page "/calendarevents/delete"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>CalendarEvent</h2>
+    <hr />
+    @if (calendarevent is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">EventTitle</dt>
+            <dd class="col-sm-10">@calendarevent.EventTitle</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">StartsAt</dt>
+            <dd class="col-sm-10">@calendarevent.StartsAt</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">RemindAt</dt>
+            <dd class="col-sm-10">@calendarevent.RemindAt</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">UserID</dt>
+            <dd class="col-sm-10">@calendarevent.UserID</dd>
+        </dl>
+        <EditForm method="post" Model="calendarevent" OnValidSubmit="DeleteCalendarEvent" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(calendarevent is null)">Delete</button> |
+            <a href="/calendarevents">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private CalendarEvent? calendarevent;
+
+    [SupplyParameterFromQuery]
+    private int CalendarEventID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        calendarevent = await context.CalendarEvent.FirstOrDefaultAsync(m => m.CalendarEventID == CalendarEventID);
+
+        if (calendarevent is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteCalendarEvent()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.CalendarEvent.Remove(calendarevent!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/calendarevents");
+    }
+}

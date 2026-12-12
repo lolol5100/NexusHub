@@ -1,0 +1,61 @@
+@page "/certificates/create"
+@using Microsoft.EntityFrameworkCore
+@using NexusHub.Data.Domain
+@inject IDbContextFactory<NexusHub.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Certificate</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Certificate" OnValidSubmit="AddCertificate" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="achievementname" class="form-label">AchievementName:</label> 
+                <InputText id="achievementname" @bind-Value="Certificate.AchievementName" class="form-control" /> 
+                <ValidationMessage For="() => Certificate.AchievementName" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="issuedate" class="form-label">IssueDate:</label> 
+                <InputDate id="issuedate" @bind-Value="Certificate.IssueDate" class="form-control" /> 
+                <ValidationMessage For="() => Certificate.IssueDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="expirydate" class="form-label">ExpiryDate:</label> 
+                <InputDate id="expirydate" @bind-Value="Certificate.ExpiryDate" class="form-control" /> 
+                <ValidationMessage For="() => Certificate.ExpiryDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="userid" class="form-label">UserID:</label> 
+                <InputText id="userid" @bind-Value="Certificate.UserID" class="form-control" /> 
+                <ValidationMessage For="() => Certificate.UserID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/certificates">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Certificate Certificate { get; set; } = default!;
+
+    protected override void OnInitialized() => Certificate ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCertificate()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Certificate.Add(Certificate);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/certificates");
+    }
+}
